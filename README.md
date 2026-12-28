@@ -26,6 +26,9 @@ Progressive Web App (PWA).
 - Round scores are calculated by the players; the app does not calculate card
   effects or validate game rules.
 - Each game saves its current state separately in browser local storage.
+- Player cards use two columns on screens at least 360 CSS pixels wide, falling
+  back to one column on narrower screens.
+- Light and dark appearances follow the device's system setting automatically.
 - The home page and both games are available offline after initial preparation.
 - Starting a new game requires confirmation and clears the current scores and
   round history. There is no completed-game archive yet.

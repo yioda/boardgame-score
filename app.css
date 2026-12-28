@@ -1,3 +1,7 @@
+.app, .wrap {
+  color-scheme: light;
+}
+
 .app {
   padding-top: max(24px, env(safe-area-inset-top));
   padding-bottom: max(65px, env(safe-area-inset-bottom));
@@ -35,4 +39,119 @@
 .entry input::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+#players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 360px) {
+  #players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  #players .player {
+    min-width: 0;
+    margin: 0;
+    padding: 8px;
+  }
+
+  .player > .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .player input.name {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  .player .bar {
+    height: 6px;
+    margin: 6px 0;
+  }
+
+  /* Override the existing inline spacing on the Sea Salt & Paper cards. */
+  .player .bar + .row {
+    margin-top: 6px !important;
+  }
+
+  .player .entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 4px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .player .entry label {
+    grid-column: 1 / -1;
+    font-size: 13px;
+  }
+
+  .player .entry input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root, body {
+    background: #111923;
+    color: #e7edf5;
+  }
+
+  .app, .wrap {
+    color-scheme: dark;
+  }
+
+  .panel, .player, .card, .dialog {
+    background: #1d2937;
+    box-shadow: 0 4px 18px #0003;
+  }
+
+  input, select {
+    background: #111e2b;
+    color: #e7edf5;
+    border-color: #506174;
+  }
+
+  button.secondary {
+    background: #304254;
+    color: #e1eaf5;
+  }
+
+  p, small, label, footer, .muted, .sub, .history {
+    color: #b9c8d8;
+  }
+
+  .arrow, .round, .notice {
+    color: #92dce5;
+  }
+
+  /* The Sea Salt & Paper return link has an inline light-theme color. */
+  .app > a {
+    color: #92dce5 !important;
+  }
+
+  .winner {
+    color: #7ee0b8;
+  }
+
+  .bar {
+    background: #354658;
+  }
+
+  .dialog-backdrop {
+    background: #000b;
+  }
 }
