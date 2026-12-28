@@ -1,0 +1,9 @@
+name: Website security analysis
+
+queries:
+  - uses: security-extended
+
+paths-ignore:
+  - .security-tools
+  - .security-reports
+  - _site
