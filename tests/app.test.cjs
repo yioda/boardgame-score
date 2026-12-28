@@ -59,6 +59,7 @@ for (const base of ['/', '/boardgame-score/']) {
     const deleted = [];
     let claimed = false;
     const prefix = `boardgame-score:${scope}:`;
+    const version = read('sw.js').match(/const VERSION = '([^']+)'/)[1];
     const cache = {
       async addAll(paths) {
         for (const path of paths) {
@@ -80,7 +81,7 @@ for (const base of ['/', '/boardgame-score/']) {
       },
       caches: {
         open: async () => cache,
-        keys: async () => [prefix + 'old', prefix + 'v1', 'another-app'],
+        keys: async () => [prefix + 'old', prefix + version, 'another-app'],
         delete: async key => { deleted.push(key); }
       },
       fetch: async () => { throw new Error('Offline'); }
