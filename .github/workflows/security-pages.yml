@@ -1,0 +1,113 @@
+name: Security checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security:
+    name: Security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The game logic is compact inline JavaScript, not a third-party minified library.
+      CODEQL_EXTRACTOR_JAVASCRIPT_ALLOW_MINIFIED_FILES: 'true'
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out source and full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+
+      - name: Run tests
+        run: node --test tests/*.test.cjs
+
+      - name: Install checksum-verified Gitleaks
+        run: |
+          mkdir -p "$RUNNER_TEMP/security-tools"
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          printf '%s  %s\n' \
+            '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb' \
+            "$RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" \
+            -C "$RUNNER_TEMP/security-tools" gitleaks
+
+      - name: Scan current files and Git history for secrets
+        run: |
+          "$RUNNER_TEMP/security-tools/gitleaks" dir --no-banner --redact .
+          "$RUNNER_TEMP/security-tools/gitleaks" git --no-banner --redact --log-opts="--all" .
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config-file: .github/codeql.yml
+
+      - name: Analyze code and upload security results
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:javascript-typescript
+          output: ${{ runner.temp }}/codeql-results
+          upload-database: false
+
+      - name: Block deployment if CodeQL reports any findings
+        run: node .github/scripts/check-codeql.cjs "$RUNNER_TEMP/codeql-results"/*.sarif
+
+  deploy:
+    name: Deploy scanned Pages
+    needs: security
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the same scanned revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Package website files only
+        run: |
+          mkdir _site
+          cp index.html app.css score-input.js pwa.js sw.js manifest.webmanifest _site/
+          cp -R icons sea-salt flip7 _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
