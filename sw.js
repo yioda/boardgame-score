@@ -1,5 +1,5 @@
 // Bump VERSION whenever a precached file changes.
-const VERSION = 'v2';
+const VERSION = 'v4';
 const PREFIX = `boardgame-score:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const ASSETS = [

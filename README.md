@@ -26,6 +26,9 @@ Progressive Web App (PWA).
 - Round scores are calculated by the players; the app does not calculate card
   effects or validate game rules.
 - Each game saves its current state separately in browser local storage.
+- Tapping a score field (round score or target) selects its contents so typing
+  always replaces the value; the − / + buttons keep fine adjustments.
+- Each player card carries a distinct accent color by seat position.
 - Player cards use two columns on screens at least 360 CSS pixels wide, falling
   back to one column on narrower screens.
 - Light and dark appearances follow the device's system setting automatically.
