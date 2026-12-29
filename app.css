@@ -20,6 +20,30 @@
   margin-left: auto;
 }
 
+/* Single prominent target-score field in the top settings panel. */
+.target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.target-input {
+  width: 130px;
+  font-size: 26px;
+  font-weight: 800;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.target-input::-webkit-inner-spin-button,
+.target-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .entry button {
   min-width: 44px;
   min-height: 44px;
@@ -104,6 +128,26 @@
   }
 }
 
+/* Player cards carry a per-seat accent color by position (stable across re-renders). */
+#players > .player:nth-child(1) { --hue: #c62f3f; }
+#players > .player:nth-child(2) { --hue: #c05a10; }
+#players > .player:nth-child(3) { --hue: #946d02; }
+#players > .player:nth-child(4) { --hue: #5c7d20; }
+#players > .player:nth-child(5) { --hue: #1e854f; }
+#players > .player:nth-child(6) { --hue: #0e7c72; }
+#players > .player:nth-child(7) { --hue: #0b76a3; }
+#players > .player:nth-child(8) { --hue: #3450b8; }
+#players > .player:nth-child(9) { --hue: #5a4fc4; }
+#players > .player:nth-child(10) { --hue: #7a3fc0; }
+#players > .player:nth-child(11) { --hue: #a83398; }
+#players > .player:nth-child(12) { --hue: #bb3570; }
+
+.player {
+  border: 1.5px solid var(--hue, transparent);
+  background: #fff;
+  background: color-mix(in srgb, var(--hue, transparent) 16%, #fff);
+}
+
 @media (prefers-color-scheme: dark) {
   :root, body {
     background: #111923;
@@ -114,9 +158,14 @@
     color-scheme: dark;
   }
 
-  .panel, .player, .card, .dialog {
+  .panel, .card, .dialog {
     background: #1d2937;
     box-shadow: 0 4px 18px #0003;
+  }
+
+  .player {
+    border-color: var(--hue, #506174);
+    background: color-mix(in srgb, var(--hue, #506174) 22%, #1d2937);
   }
 
   input, select {
@@ -153,5 +202,29 @@
 
   .dialog-backdrop {
     background: #000b;
+  }
+}
+
+/* Sea Salt & Paper (body.sea) has at most 4 players; use 4 strongly
+   separated hues and a stronger tint so each card is easy to tell apart. */
+body.sea #players > .player:nth-child(1) { --hue: #d92d20; }
+body.sea #players > .player:nth-child(2) { --hue: #1d4ed8; }
+body.sea #players > .player:nth-child(3) { --hue: #15803d; }
+body.sea #players > .player:nth-child(4) { --hue: #b45309; }
+
+body.sea .player {
+  border-width: 2.5px;
+  background: #fff;
+  background: color-mix(in srgb, var(--hue) 34%, #fff);
+}
+
+@media (prefers-color-scheme: dark) {
+  body.sea #players > .player:nth-child(1) { --hue: #ff6b66; }
+  body.sea #players > .player:nth-child(2) { --hue: #6ea8fe; }
+  body.sea #players > .player:nth-child(3) { --hue: #5cd68a; }
+  body.sea #players > .player:nth-child(4) { --hue: #f0b243; }
+
+  body.sea .player {
+    background: color-mix(in srgb, var(--hue) 40%, #1d2937);
   }
 }

@@ -10,7 +10,9 @@ test('score buttons adjust only their own input and clamp at zero', () => {
   let click;
   vm.runInNewContext(read('score-input.js'), {
     document: {
-      getElementById: () => ({ addEventListener: (_, handler) => { click = handler; } })
+      getElementById: () => ({ addEventListener: (_, handler) => { click = handler; } }),
+      querySelectorAll: () => [],
+      addEventListener: () => {}
     }
   });
   for (const [value, step, expected] of [
@@ -29,6 +31,21 @@ test('score buttons adjust only their own input and clamp at zero', () => {
   assert.doesNotThrow(() => click({ target: { closest: () => null } }));
 });
 
+test('numeric inputs select all content on focus', () => {
+  const handlers = {};
+  const document_ = {
+    getElementById: () => ({ addEventListener: (type, handler) => { handlers[type] = handler; } }),
+    querySelectorAll: () => [],
+    addEventListener: (type, handler) => { handlers['doc:' + type] = handler; }
+  };
+  vm.runInNewContext(read('score-input.js'), { document: document_ });
+  const select = { selected: false };
+  const numeric = { matches: () => true, select() { select.selected = true; } };
+  handlers['doc:focusin']({ target: numeric });
+  assert.equal(select.selected, true);
+  assert.doesNotThrow(() => handlers.click({ target: { closest: () => null } }));
+});
+
 test('pages link valid PWA assets and expose both score controls', () => {
   for (const path of ['index.html', 'sea-salt/index.html', 'flip7/index.html']) {
     const html = read(path);
@@ -39,6 +56,8 @@ test('pages link valid PWA assets and expose both score controls', () => {
       assert.match(html, /data-step="-1"/);
       assert.match(html, /data-step="1"/);
       assert.match(html, /inputmode="numeric"/);
+      assert.match(html, /target-input/);
+      assert.doesNotMatch(html, /class="muted"> \/ \$\{s\.target\}/);
     }
   }
   const manifest = JSON.parse(read('manifest.webmanifest'));

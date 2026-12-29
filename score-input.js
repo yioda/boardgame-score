@@ -7,3 +7,9 @@ document.getElementById('players').addEventListener('click', event => {
   const next = Math.max(0, current + Number(button.dataset.step));
   if (Number.isSafeInteger(next)) input.value = next;
 });
+
+// Select all numeric content on focus so typing always replaces the value.
+const selectAll = event => event.target.select();
+document.addEventListener('focusin', event => {
+  if (event.target.matches('input[type=number]')) selectAll(event);
+});
